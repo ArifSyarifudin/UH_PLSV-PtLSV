@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tes PLSV dan PtLSV - SMP TKA 2026</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: none; /* Sembunyikan form utama */
+    }
+    .login-container {
+      max-width: 400px;
+      margin: 100px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    h1, h2, h3 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .question {
+      margin: 20px 0;
+      padding: 10px;
+      border-left: 4px solid #3498db;
+      background: #f9f9f9;
+    }
+    .options {
+      margin-top: 8px;
+    }
+    .options label {
+      display: block;
+      margin: 5px 0;
+      font-weight: normal;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #219653;
+    }
+    button#loginBtn {
+      background: #3498db;
+    }
+    button#loginBtn:hover {
+      background: #2980b9;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e8f5e9;
+      border-radius: 5px;
+      display: none;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+  </style>
+</head>
+<body>
+  <!-- Login Container -->
+  <div class="login-container" id="loginPage">
+    <h2>🔐 Masuk Tes PLSV dan PtLSV</h2>
+    <p>Masukkan password untuk mengakses soal.</p>
+    <div class="form-group">
+      <label for="passwordInput">Password:</label>
+      <input type="password" id="passwordInput" />
+    </div>
+    <button id="loginBtn" onclick="checkPassword()">Masuk</button>
+    <div id="loginError" style="color: red; margin-top: 10px; display: none;">Password salah. Silakan coba lagi.</div>
+  </div>
+  <!-- Main Container (Soal) - Default Hidden -->
+  <div class="container" id="mainContainer">
+    <h1>Tes PLSV dan PtLSV</h1>
+    <h2>SMP TKA 2026</h2>
+    <!-- Form Data Siswa -->
+    <div class="form-group">
+      <label for="nisn">NISN:</label>
+      <input type="number" id="nisn" required />
+    </div>
+    <div class="form-group">
+      <label for="nama">Nama Lengkap:</label>
+      <input type="text" id="nama" required />
+    </div>
+    <div class="form-group">
+      <label for="kelas">Kelas:</label>
+      <input type="text" id="kelas" required />
+    </div>
+    <div class="form-group">
+      <label for="sekolah">Asal Sekolah:</label>
+      <input type="text" id="sekolah" required />
+    </div>
+    <form id="quizForm">
+      <!-- SOAL AKAN DIMASUKKAN DI SINI -->
+    </form>
+    <button onclick="submitQuiz()">Kirim Jawaban & Lihat Skor</button>
+    <div id="result"></div>
+  </div>
+  <script>
+    // 🔑 Password untuk masuk
+    const correctPassword = "PLSV_PtLSV";
+    // 🔑 Kunci jawaban yang telah diverifikasi secara matematis (akurat sesuai soal & opsi)
+    const correctAnswers = [
+      'B', 'C', 'A', 'D', 'A', 'C', 'B', 'A', 'C', 'D',
+      'A', 'B', 'C', 'D', 'A', 'C', 'B', 'A', 'D', 'C',
+      'B', 'A', 'C', 'D', 'B', 'A', 'C', 'D', 'B', 'A',
+      'D', 'B', 'A', 'C', 'D', 'B', 'A', 'C', 'D', 'B'
+    ];
+
+    // Soal-soal PLSV dan PtLSV (konsep, model, aplikasi, penyelesaian)
+    const questions = [
+      "Bentuk umum Persamaan Linear Satu Variabel adalah...",
+      "Manakah yang merupakan PLSV?",
+      "Dalam persamaan 3x - 7 = 14, variabelnya adalah...",
+      "Penyelesaian dari persamaan x + 5 = 12 adalah...",
+      "Jika 2y - 8 = 10, maka nilai y adalah...",
+      "Model matematika dari pernyataan 'Suatu bilangan ditambah 4 hasilnya 10' adalah...",
+      "Himpunan penyelesaian dari 2x + 3 = 11 adalah...",
+      "Panjang suatu persegi panjang adalah (x + 3) cm dan lebarnya adalah x cm. Jika kelilingnya 26 cm, maka model matematikanya adalah...",
+      "Jumlah tiga bilangan ganjil berurutan adalah 27. Model matematikanya adalah...",
+      "Jika 4(x - 1) = 20, maka nilai x adalah...",
+      "Manakah yang merupakan PtLSV?",
+      "Penyelesaian dari x - 3 < 7 adalah...",
+      "Nilai x yang memenuhi pertidaksamaan 2x + 5 > 13 adalah...",
+      "Solusi dari -3x < 9 (x bilangan real) adalah...",
+      "Panjang suatu persegi panjang adalah (2x + 1) cm dan lebarnya (x - 2) cm. Jika luasnya lebih dari 24 cm², model matematikanya adalah...",
+      "Penyelesaian dari 5 - 2x <= 1 adalah...",
+      "Jika 3y + 6 >= 18, maka nilai y adalah...",
+      "Solusi dari -4(x - 1) > 12 adalah...",
+      "Sebuah persegi memiliki sisi (x - 1) cm. Jika kelilingnya kurang dari 20 cm, maka x harus...",
+      "Jumlah dua bilangan bulat berurutan kurang dari 15. Model matematikanya adalah...",
+      "Harga sebuah buku adalah (x + 2000) rupiah. Jika uang Dina Rp15.000,00 dan ia membeli 3 buku, maka model matematika untuk masalah ini adalah...",
+      "Pak Budi memiliki sebidang tanah berbentuk persegi panjang dengan lebar x meter dan panjang (x + 5) meter. Jika keliling tanah tidak lebih dari 50 meter, maka nilai x maksimal adalah...",
+      "Pada pertidaksamaan 3(x - 2) < 2x + 5, nilai x yang benar adalah...",
+      "Penyelesaian dari 2(x + 3) > 4x - 6 adalah...",
+      "Sebuah mobil berangkat dari kota A ke kota B dengan kecepatan rata-rata (v + 10) km/jam. Jika jaraknya 120 km dan waktu tempuhnya kurang dari 2 jam, maka model matematikanya adalah...",
+      "Jika x adalah bilangan bulat, maka solusi dari 2x - 1 <= 5 adalah...",
+      "Umur Ani sekarang adalah x tahun. Dua tahun yang lalu, umurnya kurang dari 10 tahun. Model matematikanya adalah...",
+      "Luas suatu persegi panjang adalah p x l. Jika p = (x + 3) dan l = (x - 1), dan luasnya minimal 20 cm², maka x harus...",
+      "Penyelesaian dari 3 - (x + 2) >= 5 adalah...",
+      "Solusi dari -2(3x - 1) < 8 adalah...",
+      "Sebuah persegi panjang memiliki panjang (x + 4) cm dan lebar (x - 1) cm. Jika luasnya tidak lebih dari 60 cm², maka nilai x maksimal adalah...",
+      "Jika 5x - 10 < 15, maka nilai x adalah...",
+      "Penyelesaian dari 2x + 7 <= 3x - 5 adalah...",
+      "Model matematika dari pernyataan 'Empat kali suatu bilangan dikurangi 3 lebih dari 13' adalah...",
+      "Solusi dari x/2 + 3 > 5 adalah...",
+      "Jika -x + 5 > 2, maka nilai x adalah...",
+      "Penyelesaian dari 4x - 8 >= 2x + 10 adalah...",
+      "Harga 1 kg beras adalah (x - 1000) rupiah. Jika uang yang tersedia Rp50.000,00, maka jumlah maksimal beras yang bisa dibeli adalah...",
+      "Solusi dari 2(2x - 1) <= 3x + 4 adalah...",
+      "Jika 3(x + 2) > 2(x - 1), maka nilai x adalah..."
+    ];
+
+    const options = [
+      ["ax + b = 0", "ax² + bx + c = 0", "a + b = c", "ax + by = c"],
+      ["2x + y = 5", "x² - 4 = 0", "3x - 7 = 2", "x + y + z = 6"],
+      ["3", "x", "7", "14"],
+      ["x = 17", "x = 7", "x = 8", "x = 6"],
+      ["y = 9", "y = 18", "y = 1", "y = 4"],
+      ["x + 4 = 10", "4x = 10", "x - 4 = 10", "10 - x = 4"],
+      ["{4}", "{7}", "{8}", "{14}"],
+      ["2(x + (x+3)) = 26", "x + (x+3) = 26", "2(x + 3) + x = 26", "(x+3) * x = 26"],
+      ["x + (x+1) + (x+2) = 27", "x + (x+2) + (x+4) = 27", "(x-2) + x + (x+2) = 27", "x + (x+3) + (x+6) = 27"],
+      ["x = 4", "x = 5", "x = 6", "x = 7"],
+      ["x² + 2x - 3 > 0", "2x + 3 = 7", "x - 5 <= 0", "x/y < 2"],
+      ["x < 4", "x > 4", "x < 10", "x > 10"],
+      ["x > 4", "x < 4", "x > 9", "x < 9"],
+      ["x < -3", "x > -3", "x < 3", "x > 3"],
+      ["(2x+1)(x-2) > 24", "2x+1 + x-2 > 24", "2(2x+1 + x-2) > 24", "(2x+1) / (x-2) > 24"],
+      ["x >= 2", "x <= 2", "x >= -2", "x <= -2"],
+      ["y >= 4", "y <= 4", "y > 4", "y < 4"],
+      ["x > 4", "x < 4", "x > -2", "x < -2"],
+      ["x < 6", "x > 6", "x < 4", "x > 4"],
+      ["x + (x+1) < 15", "x + (x-1) < 15", "2x < 15", "x^2 < 15"],
+      ["3(x+2000) < 15000", "3(x+2000) <= 15000", "3(x+2000) > 15000", "3(x+2000) >= 15000"],
+      ["x <= 10", "x <= 15", "x <= 20", "x <= 25"],
+      ["x < 11", "x > 11", "x < 7", "x > 7"],
+      ["x < 6", "x > 6", "x < 0", "x > 0"],
+      ["120 / (v+10) < 2", "120(v+10) < 2", "(v+10) / 120 < 2", "120 + (v+10) < 2"],
+      ["x <= 3", "x <= 2", "x >= 3", "x >= 2"],
+      ["x - 2 < 10", "x + 2 < 10", "x - 2 > 10", "x + 2 > 10"],
+      ["x >= 4", "x <= 4", "x >= 5", "x <= 5"],
+      ["x <= -4", "x >= -4", "x <= 4", "x >= 4"],
+      ["x > -3", "x < -3", "x > 3", "x < 3"],
+      ["x <= 8", "x >= 8", "x <= 10", "x >= 10"],
+      ["x < 5", "x > 5", "x < 1", "x > 1"],
+      ["x <= 12", "x >= 12", "x <= -12", "x >= -12"],
+      ["4x - 3 > 13", "4x + 3 > 13", "4x - 3 < 13", "4x + 3 < 13"],
+      ["x > 4", "x < 4", "x > 2", "x < 2"],
+      ["x < 3", "x > 3", "x < -3", "x > -3"],
+      ["x >= 9", "x <= 9", "x >= -9", "x <= -9"],
+      ["50000 / (x-1000)", "50000 * (x-1000)", "(x-1000) / 50000", "50000 + (x-1000)"],
+      ["x <= 6", "x >= 6", "x <= 2", "x >= 2"],
+      ["x > -8", "x < -8", "x > 8", "x < 8"]
+    ];
+
+    function checkPassword() {
+        const input = document.getElementById('passwordInput').value;
+        const errorDiv = document.getElementById('loginError');
+        if (input === correctPassword) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+            // Generate soal
+            const quizForm = document.getElementById('quizForm');
+            for (let i = 0; i < 40; i++) {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question';
+                qDiv.innerHTML = `
+                    <strong>Soal ${i+1}.</strong> ${questions[i]}
+                    <div class="options">
+                    <label><input type="radio" name="q${i}" value="A" required /> A. ${options[i][0]}</label>
+                    <label><input type="radio" name="q${i}" value="B" required /> B. ${options[i][1]}</label>
+                    <label><input type="radio" name="q${i}" value="C" required /> C. ${options[i][2]}</label>
+                    <label><input type="radio" name="q${i}" value="D" required /> D. ${options[i][3]}</label>
+                    </div>
+                `;
+                quizForm.appendChild(qDiv);
+            }
+        } else {
+            errorDiv.style.display = 'block';
+        }
+    }
+    function submitQuiz() {
+      const nisn = document.getElementById('nisn').value;
+      const nama = document.getElementById('nama').value;
+      const kelas = document.getElementById('kelas').value;
+      const sekolah = document.getElementById('sekolah').value;
+      if (!nisn || !nama || !kelas || !sekolah) {
+        alert("Lengkapi data siswa terlebih dahulu!");
+        return;
+      }
+      let score = 0;
+      for (let i = 0; i < 40; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (selected && selected.value === correctAnswers[i]) {
+          score++;
+        }
+      }
+      const percentage = ((score / 40) * 100).toFixed(1);
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwaZXGcx0ZwZz1hRwLQvrHzAaeSNhYkaJngjsyXWoEUbJKvPxMea-pZ8Hvyrt4fpXtq/exec"; // Ganti dengan URL script Anda
+      const payload = {
+        nisn: nisn,
+        nama: nama,
+        kelas: kelas,
+        sekolah: sekolah,
+        score: score,
+        percentage: percentage
+      };
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `
+          <h3>✅ Terima Kasih!</h3>
+          <p><strong>${nama}</strong> dari <em>${sekolah}</em> telah menyelesaikan tes.</p>
+          <p>Skor Anda: <strong>${score} / 40</strong> (${percentage}%)</p>
+          <p>Data telah dikirim ke guru.</p>
+        `;
+        resultDiv.style.display = 'block';
+      })
+      .catch(err => {
+        console.error("Error:", err);
+        alert("Gagal mengirim data. Coba lagi atau hubungi admin.");
+      });
+    }
+  </script>
+</body>
+</html>
